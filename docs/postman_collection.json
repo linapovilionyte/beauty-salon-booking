@@ -1,469 +1,1082 @@
-{
-  "info": {
-    "_postman_id": "0b0b4779-f2e4-4706-bc1c-283d97c73f06",
-    "name": "Beauty Salon Booking API",
-    "description": "Lab 1 collection for testing salon, service, and reservation REST API endpoints.",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "59320998",
-    "_collection_link": "https://go.postman.co/collection/59320998-0b0b4779-f2e4-4706-bc1c-283d97c73f06?source=collection_link"
-  },
-  "item": [
-    {
-      "name": "Salons",
-      "item": [
-        {
-          "name": "List salons",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/salons",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "salons"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Create salon",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Salon created successfully\", function () {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\npm.test(\"Save created salon ID\", function () {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response).to.have.property(\"id\");\r\n\r\n    pm.collectionVariables.set(\"salonId\", response.id);\r\n});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Grožio studija Vilnius\",\n  \"address\": \"Gedimino pr. 10, Vilnius\",\n  \"phone\": \"+37060000000\",\n  \"email\": \"info@grozio-studija.lt\",\n  \"description\": \"Grožio paslaugos ir procedūros\"\n}",
-              "options": {
-                "raw": {
-                  "language": "text"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/salons",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "salons"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Get salon",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/salons/{{salonId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "salons",
-                "{{salonId}}"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Update salon",
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"description\": \"Atnaujintas grožio salono aprašymas\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/salons/{{salonId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "salons",
-                "{{salonId}}"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Delete salon",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/salons/{{salonId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "salons",
-                "{{salonId}}"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "List salon services (nested endpoint)",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/salons/{{salonId}}/services",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "salons",
-                "{{salonId}}",
-                "services"
-              ]
-            }
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "Services",
-      "item": [
-        {
-          "name": "List services",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/services",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "services"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Create service",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Service created successfully\", function () {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\npm.test(\"Save created service ID\", function () {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response).to.have.property(\"id\");\r\n\r\n    pm.collectionVariables.set(\"serviceId\", response.id);\r\n});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"salon_id\": {{salonId}},\n  \"name\": \"Moteriškas kirpimas\",\n  \"description\": \"Plaukų kirpimas ir formavimas\",\n  \"duration_minutes\": 45,\n  \"price\": 25.00\n}",
-              "options": {
-                "raw": {
-                  "language": "text"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/services",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "services"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Get service",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/services/{{serviceId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "services",
-                "{{serviceId}}"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Update service",
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"price\": 30.00\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/services/{{serviceId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "services",
-                "{{serviceId}}"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Delete service",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/services/{{serviceId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "services",
-                "{{serviceId}}"
-              ]
-            }
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "Reservations",
-      "item": [
-        {
-          "name": "List reservations",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/reservations",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "reservations"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Create reservation",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Reservation created successfully\", function () {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\npm.test(\"Save created reservation ID\", function () {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response).to.have.property(\"id\");\r\n\r\n    pm.collectionVariables.set(\"reservationId\", response.id);\r\n});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"service_id\": 1,\n  \"client_name\": \"Aistė Petrauskaitė\",\n  \"client_email\": \"aiste@example.com\",\n  \"client_phone\": \"+37061111111\",\n  \"reservation_datetime\": \"2027-01-15T10:00:00\",\n  \"status\": \"pending\",\n  \"notes\": \"Pirmas apsilankymas\"\n}",
-              "options": {
-                "raw": {
-                  "language": "text"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/reservations",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "reservations"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Get reservation",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/reservations/{{reservationId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "reservations",
-                "{{reservationId}}"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Update reservation",
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"status\": \"confirmed\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/reservations/{{reservationId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "reservations",
-                "{{reservationId}}"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Delete reservation",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/reservations/{{reservationId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "reservations",
-                "{{reservationId}}"
-              ]
-            }
-          },
-          "response": []
-        }
-      ]
-    }
-  ],
-  "variable": [
-    {
-      "key": "baseUrl",
-      "value": "http://127.0.0.1:8000/api"
-    },
-    {
-      "key": "salonId",
-      "value": "1"
-    },
-    {
-      "key": "serviceId",
-      "value": "1"
-    },
-    {
-      "key": "reservationId",
-      "value": "1"
-    }
-  ]
+﻿{
+    "info":  {
+                 "_postman_id":  "0b0b4779-f2e4-4706-bc1c-283d97c73f06",
+                 "name":  "Beauty Salon Booking API",
+                 "description":  "Lab 1 collection for testing salon, service, and reservation REST API endpoints.",
+                 "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+                 "_exporter_id":  "59320998",
+                 "_collection_link":  "https://go.postman.co/collection/59320998-0b0b4779-f2e4-4706-bc1c-283d97c73f06?source=collection_link"
+             },
+    "item":  [
+                 {
+                     "name":  "Salons",
+                     "item":  [
+                                  {
+                                      "name":  "List salons",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Salon name filter returns matching results\", function () {\r\n    const json = pm.response.json();\r\n\r\n    pm.response.to.have.status(200);\r\n    pm.expect(json.data).to.be.an(\"array\");\r\n\r\n    json.data.forEach(function (salon) {\r\n        pm.expect(salon.name.toLowerCase()).to.include(\"vilnius\");\r\n    });\r\n\r\n    pm.expect(json.meta.total).to.be.at.least(1);\r\n});\r\n\r\npm.test(\"Salon list contains pagination metadata\", function () {\r\n    const json = pm.response.json();\r\n\r\n    pm.expect(json).to.have.property(\"links\");\r\n    pm.expect(json).to.have.property(\"meta\");\r\n    pm.expect(json.meta).to.have.property(\"current_page\");\r\n    pm.expect(json.meta).to.have.property(\"last_page\");\r\n    pm.expect(json.meta).to.have.property(\"per_page\");\r\n    pm.expect(json.meta).to.have.property(\"total\");\r\n});\r\n\r\npm.test(\"Salon contains hypermedia links\", function () {\r\n    const json = pm.response.json();\r\n    const salon = json.data[0];\r\n\r\n    pm.expect(json.data.length).to.be.greaterThan(0);\r\n    pm.expect(salon).to.have.property(\"_links\");\r\n    pm.expect(salon._links).to.have.property(\"self\");\r\n    pm.expect(salon._links).to.have.property(\"services\");\r\n    pm.expect(salon._links.self.href).to.include(\"/api/salons/\");\r\n    pm.expect(salon._links.services.href).to.include(\"/services\");\r\n});\r\n\r\npm.test(\"Response has JSON content type\", function () {\r\n    pm.expect(pm.response.headers.get(\"Content-Type\"))\r\n        .to.include(\"application/json\");\r\n});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/salons",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "salons"
+                                                                           ]
+                                                              }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "Create salon",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Salon created successfully\", function () {\r\n    pm.response.to.have.status(201);\r\n\r\n    const response = pm.response.json();\r\n    pm.expect(response.name).to.eql(\"GroÅ¾io studija Elegancija\");\r\n});\r\n\r\npm.test(\"Save created salon ID\", function () {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response).to.have.property(\"id\");\r\n\r\n    pm.collectionVariables.set(\"salonId\", response.id);\r\n});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"name\": \"GroÅ¾io studija Elegancija\",\n  \"address\": \"Gedimino pr. 10, Vilnius\",\n  \"phone\": \"+37060000000\",\n  \"email\": \"elegancija@example.com\",\n  \"description\": \"Moderni groÅ¾io studija\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               },
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/salons",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "salons"
+                                                                           ]
+                                                              }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "Get salon",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Salon retrieved successfully\", function () {\r\n    pm.response.to.have.status(200);\r\n\r\n    const json = pm.response.json();\r\n\r\n    pm.expect(json).to.have.property(\"id\");\r\n    pm.expect(json.id).to.eql(\r\n        Number(pm.collectionVariables.get(\"salonId\"))\r\n    );\r\n    pm.expect(json.name).to.eql(\"GroÅ¾io studija Elegancija\");\r\n});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/salons/{{salonId}}",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "salons",
+                                                                               "{{salonId}}"
+                                                                           ]
+                                                              }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "Update salon",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Salon updated successfully\", function () {\r\n    pm.response.to.have.status(200);\r\n\r\n    const json = pm.response.json();\r\n\r\n    pm.expect(json.id).to.eql(\r\n        Number(pm.collectionVariables.get(\"salonId\"))\r\n    );\r\n    pm.expect(json.description).to.eql(\r\n        \"Atnaujintas groÅ¾io salono apraÅymas\"\r\n    );\r\n});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "PATCH",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"description\": \"Atnaujintas groÅ¾io salono apraÅymas\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "text"
+                                                                                           }
+                                                                               }
+                                                               },
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/salons/{{salonId}}",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "salons",
+                                                                               "{{salonId}}"
+                                                                           ]
+                                                              }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "Delete salon",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Salon deleted successfully\", function () {\r\n    pm.response.to.have.status(204);\r\n    pm.expect(pm.response.text()).to.be.empty;\r\n});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "DELETE",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/salons/{{salonId}}",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "salons",
+                                                                               "{{salonId}}"
+                                                                           ]
+                                                              }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "List salon services (nested endpoint)",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Salon services endpoint returns correct services\", function () {\r\n    pm.response.to.have.status(200);\r\n\r\n    const json = pm.response.json();\r\n\r\n    pm.expect(json.data).to.be.an(\"array\");\r\n    pm.expect(json.data.length).to.be.greaterThan(0);\r\n\r\n    json.data.forEach(function (service) {\r\n        pm.expect(service.salon_id).to.eql(18);\r\n        pm.expect(service).to.have.property(\"salon\");\r\n        pm.expect(service.salon.id).to.eql(18);\r\n    });\r\n});\r\n\r\npm.test(\"Salon services response contains pagination data\", function () {\r\n    const json = pm.response.json();\r\n\r\n    pm.expect(json).to.have.property(\"links\");\r\n    pm.expect(json).to.have.property(\"meta\");\r\n    pm.expect(json.meta.total).to.eql(4);\r\n});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/salons/{{seedSalonId}}/services",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "salons",
+                                                                               "{{seedSalonId}}",
+                                                                               "services"
+                                                                           ]
+                                                              }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "Get non-existing salon (404)",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Non-existing salon returns 404\", function () {\r\n    pm.response.to.have.status(404);\r\n});\r\n\r\npm.test(\"404 response contains JSON error message\", function () {\r\n    pm.expect(pm.response.headers.get(\"Content-Type\"))\r\n        .to.include(\"application/json\");\r\n\r\n    const json = pm.response.json();\r\n    pm.expect(json).to.have.property(\"message\");\r\n});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/salons/99999",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "salons",
+                                                                               "99999"
+                                                                           ]
+                                                              }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "Create salon with invalid data (422)",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Invalid salon data returns 422\", function () {\r\n    pm.response.to.have.status(422);\r\n});\r\n\r\npm.test(\"Validation errors identify required fields\", function () {\r\n    const json = pm.response.json();\r\n\r\n    pm.expect(json).to.have.property(\"errors\");\r\n    pm.expect(json.errors).to.have.property(\"name\");\r\n    pm.expect(json.errors).to.have.property(\"address\");\r\n});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               },
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/salons",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "salons"
+                                                                           ]
+                                                              }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "Services",
+                     "item":  [
+                                  {
+                                      "name":  "List services",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Services filtered by salon successfully\", function () {\r\n    pm.response.to.have.status(200);\r\n\r\n    const json = pm.response.json();\r\n\r\n    pm.expect(json.data).to.be.an(\"array\");\r\n    pm.expect(json.data.length).to.be.greaterThan(0);\r\n\r\n    json.data.forEach(function (service) {\r\n        pm.expect(service.salon_id).to.eql(\r\n            Number(pm.collectionVariables.get(\"seedSalonId\"))\r\n        );\r\n        pm.expect(service).to.have.property(\"salon\");\r\n        pm.expect(service).to.have.property(\"_links\");\r\n    });\r\n});\r\n\r\npm.test(\"Service list contains pagination metadata\", function () {\r\n    const json = pm.response.json();\r\n\r\n    pm.expect(json.meta.total).to.be.at.least(1);\r\n    pm.expect(json.meta.per_page).to.eql(2);\r\n    pm.expect(json.meta.current_page).to.eql(1);\r\n    pm.expect(json.meta.last_page).to.eql(2);\r\n    pm.expect(json.links).to.have.property(\"next\");\r\n});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/services?salon_id={{seedSalonId}}\u0026per_page=2\u0026page=1",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "services"
+                                                                           ],
+                                                                  "query":  [
+                                                                                {
+                                                                                    "key":  "salon_id",
+                                                                                    "value":  "{{seedSalonId}}"
+                                                                                },
+                                                                                {
+                                                                                    "key":  "per_page",
+                                                                                    "value":  "2"
+                                                                                },
+                                                                                {
+                                                                                    "key":  "page",
+                                                                                    "value":  "1"
+                                                                                }
+                                                                            ]
+                                                              }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "Create service",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Service created successfully\", function () {\r\n    pm.response.to.have.status(201);\r\n\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response).to.have.property(\"id\");\r\n    pm.expect(response.name).to.eql(\"Bandomoji plaukÅ³ procedÅ«ra\");\r\n    pm.expect(response.salon_id).to.eql(\r\n        Number(pm.collectionVariables.get(\"salonId\"))\r\n    );\r\n});\r\n\r\npm.test(\"Save created service ID\", function () {\r\n    const response = pm.response.json();\r\n\r\n    pm.collectionVariables.set(\"serviceId\", response.id);\r\n});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"salon_id\": {{salonId}},\n  \"name\": \"Bandomoji plaukÅ³ procedÅ«ra\",\n  \"description\": \"PlaukÅ³ kirpimas ir formavimas\",\n  \"duration_minutes\": 45,\n  \"price\": 25.00\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               },
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/services",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "services"
+                                                                           ]
+                                                              }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "Get service",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Service retrieved successfully\", function () {\r\n    pm.response.to.have.status(200);\r\n\r\n    const json = pm.response.json();\r\n\r\n    pm.expect(json.id).to.eql(\r\n        Number(pm.collectionVariables.get(\"serviceId\"))\r\n    );\r\n    pm.expect(json.name).to.eql(\"Bandomoji plaukÅ³ procedÅ«ra\");\r\n    pm.expect(json.salon_id).to.eql(\r\n        Number(pm.collectionVariables.get(\"salonId\"))\r\n    );\r\n});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/services/13",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "services",
+                                                                               "13"
+                                                                           ]
+                                                              }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "Update service",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Service updated successfully\", function () {\r\n    pm.response.to.have.status(200);\r\n\r\n    const json = pm.response.json();\r\n\r\n    pm.expect(json.id).to.eql(\r\n        Number(pm.collectionVariables.get(\"serviceId\"))\r\n    );\r\n    pm.expect(json.price).to.eql(\"30.00\");\r\n    pm.expect(json.salon_id).to.eql(\r\n        Number(pm.collectionVariables.get(\"salonId\"))\r\n    );\r\n});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "PATCH",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"price\": 30.00,\n  \"id\": 31,\n  \"salon_id\": 20\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "text"
+                                                                                           }
+                                                                               }
+                                                               },
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/services/13",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "services",
+                                                                               "13"
+                                                                           ]
+                                                              }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "Delete service",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Service deleted successfully\", function () {\r\n    pm.response.to.have.status(204);\r\n    pm.expect(pm.response.text()).to.be.empty;\r\n});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "DELETE",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/services/{{serviceId}}",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "services",
+                                                                               "{{serviceId}}"
+                                                                           ]
+                                                              }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "Reservations",
+                     "item":  [
+                                  {
+                                      "name":  "List reservations",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Reservations filtered by service successfully\", function () {\r\n    pm.response.to.have.status(200);\r\n\r\n    const json = pm.response.json();\r\n\r\n    pm.expect(json.data).to.be.an(\"array\");\r\n    pm.expect(json.data.length).to.be.greaterThan(0);\r\n\r\n    json.data.forEach(function (reservation) {\r\n        pm.expect(reservation.service_id).to.eql(\r\n            Number(pm.collectionVariables.get(\"seedServiceId\"))\r\n        );\r\n        pm.expect(reservation).to.have.property(\"service\");\r\n        pm.expect(reservation).to.have.property(\"_links\");\r\n    });\r\n});\r\n\r\npm.test(\"Reservation list contains pagination metadata\", function () {\r\n    const json = pm.response.json();\r\n\r\n    pm.expect(json).to.have.property(\"links\");\r\n    pm.expect(json).to.have.property(\"meta\");\r\n    pm.expect(json.meta.current_page).to.eql(1);\r\n    pm.expect(json.meta.per_page).to.eql(2);\r\n    pm.expect(json.meta.total).to.be.at.least(1);\r\n});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/reservations?service_id={{seedServiceId}}\u0026per_page=2\u0026page=1",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "reservations"
+                                                                           ],
+                                                                  "query":  [
+                                                                                {
+                                                                                    "key":  "service_id",
+                                                                                    "value":  "{{seedServiceId}}"
+                                                                                },
+                                                                                {
+                                                                                    "key":  "per_page",
+                                                                                    "value":  "2"
+                                                                                },
+                                                                                {
+                                                                                    "key":  "page",
+                                                                                    "value":  "1"
+                                                                                }
+                                                                            ]
+                                                              }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "Create reservation",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Reservation created successfully\", function () {\r\n    pm.response.to.have.status(201);\r\n\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response).to.have.property(\"id\");\r\n    pm.expect(response.client_name).to.eql(\"AistÄ— PetrauskaitÄ—\");\r\n    pm.expect(response.service_id).to.eql(\r\n        Number(pm.collectionVariables.get(\"serviceId\"))\r\n    );\r\n    pm.expect(response.status).to.eql(\"pending\");\r\n});\r\n\r\npm.test(\"Save created reservation ID\", function () {\r\n    const response = pm.response.json();\r\n\r\n    pm.collectionVariables.set(\"reservationId\", response.id);\r\n});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"service_id\": {{serviceId}},\n  \"client_name\": \"AistÄ— PetrauskaitÄ—\",\n  \"client_email\": \"aiste@example.com\",\n  \"client_phone\": \"+37061111111\",\n  \"reservation_datetime\": \"2027-01-15T10:00:00\",\n  \"status\": \"pending\",\n  \"notes\": \"Pirmas apsilankymas\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               },
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/reservations",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "reservations"
+                                                                           ]
+                                                              }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "Get reservation",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Reservation retrieved successfully\", function () {\r\n    pm.response.to.have.status(200);\r\n\r\n    const json = pm.response.json();\r\n\r\n    pm.expect(json.id).to.eql(\r\n        Number(pm.collectionVariables.get(\"reservationId\"))\r\n    );\r\n    pm.expect(json.client_name).to.eql(\"AistÄ— PetrauskaitÄ—\");\r\n    pm.expect(json.service_id).to.eql(\r\n        Number(pm.collectionVariables.get(\"serviceId\"))\r\n    );\r\n    pm.expect(json).to.have.property(\"service\");\r\n});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/reservations/{{reservationId}}",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "reservations",
+                                                                               "{{reservationId}}"
+                                                                           ]
+                                                              }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "Update reservation",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Reservation updated successfully\", function () {\r\n    pm.response.to.have.status(200);\r\n\r\n    const json = pm.response.json();\r\n\r\n    pm.expect(json.id).to.eql(\r\n        Number(pm.collectionVariables.get(\"reservationId\"))\r\n    );\r\n    pm.expect(json.status).to.eql(\"confirmed\");\r\n});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "PATCH",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"status\": \"confirmed\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "text"
+                                                                                           }
+                                                                               }
+                                                               },
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/reservations/{{reservationId}}",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "reservations",
+                                                                               "{{reservationId}}"
+                                                                           ]
+                                                              }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "Delete reservation",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Reservation deleted successfully\", function () {\r\n    pm.response.to.have.status(204);\r\n    pm.expect(pm.response.text()).to.be.empty;\r\n});"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "DELETE",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/reservations/{{reservationId}}",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "reservations",
+                                                                               "{{reservationId}}"
+                                                                           ]
+                                                              }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "List reservations by salon and service",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Response contains pagination data\", function () {\r\n    const json = pm.response.json();\r\n\r\n    pm.expect(json).to.have.property(\"data\");\r\n    pm.expect(json).to.have.property(\"links\");\r\n    pm.expect(json).to.have.property(\"meta\");\r\n    pm.expect(json.data).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"Each reservation contains service information\", function () {\r\n    const json = pm.response.json();\r\n\r\n    json.data.forEach(function (reservation) {\r\n        pm.expect(reservation.service_id).to.eql(13);\r\n        pm.expect(reservation.service).to.have.property(\"salon\");\r\n        pm.expect(reservation.service.salon.id).to.eql(18);\r\n    });\r\n});;"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/salons/{{seedSalonId}}/services/{{seedServiceId}}/reservations",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "salons",
+                                                                               "{{seedSalonId}}",
+                                                                               "services",
+                                                                               "{{seedServiceId}}",
+                                                                               "reservations"
+                                                                           ]
+                                                              }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "Register",
+                     "request":  {
+                                     "method":  "POST",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ],
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "{\r\n    \"name\": \"Test Client 2\",\r\n    \"email\": \"testclient2@example.com\",\r\n    \"password\": \"Password123!\",\r\n    \"password_confirmation\": \"Password123!\"\r\n}",
+                                                  "options":  {
+                                                                  "raw":  {
+                                                                              "language":  "json"
+                                                                          }
+                                                              }
+                                              },
+                                     "url":  {
+                                                 "raw":  "{{baseUrl}}/register",
+                                                 "host":  [
+                                                              "{{baseUrl}}"
+                                                          ],
+                                                 "path":  [
+                                                              "register"
+                                                          ]
+                                             }
+                                 },
+                     "response":  [
+
+                                  ],
+                     "auth":  {
+                                  "type":  "noauth"
+                              }
+                 },
+                 {
+                     "name":  "Login",
+                     "request":  {
+                                     "method":  "POST",
+                                     "header":  [
+
+                                                ],
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "{\r\n    \"email\": \"testclient2@example.com\",\r\n    \"password\": \"Password123!\"\r\n}",
+                                                  "options":  {
+                                                                  "raw":  {
+                                                                              "language":  "json"
+                                                                          }
+                                                              }
+                                              },
+                                     "url":  {
+                                                 "raw":  "{{baseUrl}}/login",
+                                                 "host":  [
+                                                              "{{baseUrl}}"
+                                                          ],
+                                                 "path":  [
+                                                              "login"
+                                                          ]
+                                             }
+                                 },
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "const response = pm.response.json();",
+                                                                   "if (response.access_token) {",
+                                                                   "    pm.collectionVariables.set(\u0027accessToken\u0027, response.access_token);",
+                                                                   "}",
+                                                                   "if (response.refresh_token) {",
+                                                                   "    pm.collectionVariables.set(\u0027refreshToken\u0027, response.refresh_token);",
+                                                                   "}"
+                                                               ]
+                                                  }
+                                   }
+                               ],
+                     "response":  [
+
+                                  ],
+                     "auth":  {
+                                  "type":  "noauth"
+                              }
+                 },
+                 {
+                     "name":  "Refresh",
+                     "request":  {
+                                     "method":  "POST",
+                                     "header":  [
+
+                                                ],
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "{\r\n    \"refresh_token\": \"{{refreshToken}}\"\r\n}",
+                                                  "options":  {
+                                                                  "raw":  {
+                                                                              "language":  "json"
+                                                                          }
+                                                              }
+                                              },
+                                     "url":  {
+                                                 "raw":  "{{baseUrl}}/refresh",
+                                                 "host":  [
+                                                              "{{baseUrl}}"
+                                                          ],
+                                                 "path":  [
+                                                              "refresh"
+                                                          ]
+                                             }
+                                 },
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "const response = pm.response.json();",
+                                                                   "if (pm.response.code === 200) {",
+                                                                   "    pm.collectionVariables.set(\u0027accessToken\u0027, response.access_token);",
+                                                                   "    pm.collectionVariables.set(\u0027refreshToken\u0027, response.refresh_token);",
+                                                                   "}"
+                                                               ]
+                                                  }
+                                   }
+                               ],
+                     "response":  [
+
+                                  ],
+                     "auth":  {
+                                  "type":  "noauth"
+                              }
+                 },
+                 {
+                     "name":  "Logout",
+                     "request":  {
+                                     "method":  "POST",
+                                     "header":  [
+
+                                                ],
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "{\r\n    \"refresh_token\": \"{{refreshToken}}\"\r\n}",
+                                                  "options":  {
+                                                                  "raw":  {
+                                                                              "language":  "json"
+                                                                          }
+                                                              }
+                                              },
+                                     "url":  {
+                                                 "raw":  "{{baseUrl}}/logout",
+                                                 "host":  [
+                                                              "{{baseUrl}}"
+                                                          ],
+                                                 "path":  [
+                                                              "logout"
+                                                          ]
+                                             }
+                                 },
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "if (pm.response.code === 200) {",
+                                                                   "    pm.collectionVariables.unset(\u0027accessToken\u0027);",
+                                                                   "    pm.collectionVariables.unset(\u0027refreshToken\u0027);",
+                                                                   "}"
+                                                               ]
+                                                  }
+                                   }
+                               ],
+                     "response":  [
+
+                                  ]
+                 },
+                 {
+                     "name":  "No authentication",
+                     "request":  {
+                                     "auth":  {
+                                                  "type":  "bearer",
+                                                  "bearer":  [
+                                                                 {
+                                                                     "key":  "token",
+                                                                     "value":  "{{json_web_token_07st}}",
+                                                                     "type":  "string"
+                                                                 }
+                                                             ]
+                                              },
+                                     "method":  "GET",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Accept",
+                                                        "value":  "application/json"
+                                                    },
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ],
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "{}",
+                                                  "options":  {
+                                                                  "raw":  {
+                                                                              "language":  "json"
+                                                                          }
+                                                              }
+                                              },
+                                     "url":  {
+                                                 "raw":  "{{baseUrl}}/salons",
+                                                 "host":  [
+                                                              "{{baseUrl}}"
+                                                          ],
+                                                 "path":  [
+                                                              "salons"
+                                                          ]
+                                             }
+                                 },
+                     "response":  [
+
+                                  ],
+                     "auth":  {
+                                  "type":  "noauth"
+                              }
+                 }
+             ],
+    "variable":  [
+                     {
+                         "key":  "baseUrl",
+                         "value":  "http://127.0.0.1:8000/api"
+                     },
+                     {
+                         "key":  "salonId",
+                         "value":  "1"
+                     },
+                     {
+                         "key":  "serviceId",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "reservationId",
+                         "value":  "1"
+                     },
+                     {
+                         "key":  "seedSalonId",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "seedServiceId",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "seedReservationId",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "json_web_token_0nce",
+                         "secret":  true
+                     },
+                     {
+                         "key":  "json_web_token_07st",
+                         "secret":  true
+                     }
+                 ],
+    "auth":  {
+                 "type":  "bearer",
+                 "bearer":  [
+                                {
+                                    "key":  "token",
+                                    "value":  "{{accessToken}}",
+                                    "type":  "string"
+                                }
+                            ]
+             }
 }

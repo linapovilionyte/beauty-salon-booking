@@ -11,6 +11,7 @@ class Reservation extends Model
     use HasFactory;
 
     protected $fillable = [
+	'user_id',
 	'service_id',
 	'client_name',
 	'client_email',
@@ -25,6 +26,11 @@ class Reservation extends Model
 	return [
 	    'reservation_datetime' => 'datetime',
 	];
+    }
+
+    public function user(): BelongsTo
+    {
+	return $this->belongsTo(User::class);
     }
 
     public function service(): BelongsTo

@@ -1,4 +1,4 @@
-openapi: 3.0.3
+﻿openapi: 3.0.3
 info:
   title: Beauty Salon Booking API
   version: 1.0.0
@@ -7,19 +7,130 @@ servers:
   - url: http://127.0.0.1:8000/api
     description: Local Laravel development server
 
+security:
+  - bearerAuth: []
+
 tags:
+  - name: Authentication
   - name: Salons
   - name: Services
   - name: Reservations
 
 paths:
+  /register:
+    post:
+      tags: [Authentication]
+      summary: Register a new user
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterInput'
+      responses:
+        '201':
+          description: Registration successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '422':
+          description: Validation error
+  /login:
+    post:
+      tags: [Authentication]
+      summary: Log in an existing user
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginInput'
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Invalid email or password
+        '422':
+          description: Validation error
+  /refresh:
+    post:
+      tags: [Authentication]
+      summary: Refresh access token
+      description: Uses a valid refresh token to issue a new access token and refresh token.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshTokenInput'
+      responses:
+        '200':
+          description: Tokens refreshed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Invalid, expired, or revoked refresh token
+        '422':
+          description: Validation error
+  /logout:
+    post:
+      tags: [Authentication]
+      summary: Log out the authenticated user
+      description: Revokes the provided refresh token and invalidates the current access token.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshTokenInput'
+      responses:
+        '200':
+          description: Successfully logged out
+        '401':
+          description: Unauthenticated or invalid access token
+        '422':
+          description: Validation error
   /salons:
     get:
       tags: [Salons]
-      summary: List all salons
+      summary: List salons
+      parameters:
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/Page'
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: address
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: email
+          in: query
+          required: false
+          schema:
+            type: string
       responses:
         '200':
-          description: Salons returned successfully
+          description: Paginated list of salons
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SalonListResponse'
+        '422':
+          description: Validation error
     post:
       tags: [Salons]
       summary: Create a salon
@@ -32,6 +143,10 @@ paths:
       responses:
         '201':
           description: Salon created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Salon'
         '422':
           description: Validation error
 
@@ -43,7 +158,11 @@ paths:
       summary: Get a salon
       responses:
         '200':
-          description: Salon returned
+          description: Salon
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Salon'
         '404':
           description: Salon not found
     patch:
@@ -54,7 +173,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/SalonInput'
+              $ref: '#/components/schemas/SalonUpdate'
       responses:
         '200':
           description: Salon updated
@@ -65,12 +184,13 @@ paths:
     put:
       tags: [Salons]
       summary: Update a salon
+      description: Updates only the fields provided in the request. Omitted fields remain unchanged.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/SalonInput'
+              $ref: '#/components/schemas/SalonUpdate'
       responses:
         '200':
           description: Salon updated
@@ -92,20 +212,92 @@ paths:
       - $ref: '#/components/parameters/SalonId'
     get:
       tags: [Services]
-      summary: List services belonging to a salon
+      summary: List services of a salon
+      parameters:
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/Page'
       responses:
         '200':
-          description: Services returned
+          description: Paginated list of services in the salon
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceListResponse'
         '404':
           description: Salon not found
+        '422':
+          description: Validation error
+
+  /salons/{salon}/services/{service}/reservations:
+    parameters:
+      - $ref: '#/components/parameters/SalonId'
+      - $ref: '#/components/parameters/ServiceId'
+      - $ref: '#/components/parameters/PerPage'
+      - $ref: '#/components/parameters/Page'
+    get:
+      tags: [Reservations]
+      summary: List reservations for a service belonging to a salon
+      description: Returns reservations only when the service belongs to the specified salon.
+      responses:
+        '200':
+          description: Reservations returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationListResponse'
+        '404':
+          description: Salon or service not found, or service does not belong to salon
 
   /services:
     get:
       tags: [Services]
-      summary: List all services
+      summary: List services
+      parameters:
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/Page'
+        - name: salon_id
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: min_price
+          in: query
+          required: false
+          schema:
+            type: number
+            minimum: 0
+        - name: max_price
+          in: query
+          required: false
+          schema:
+            type: number
+            minimum: 0
+        - name: min_duration
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+        - name: max_duration
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
       responses:
         '200':
-          description: Services returned
+          description: Paginated list of services
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceListResponse'
+        '422':
+          description: Validation error
     post:
       tags: [Services]
       summary: Create a service
@@ -118,6 +310,10 @@ paths:
       responses:
         '201':
           description: Service created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Service'
         '422':
           description: Validation error
 
@@ -130,6 +326,10 @@ paths:
       responses:
         '200':
           description: Service returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Service'
         '404':
           description: Service not found
     patch:
@@ -140,7 +340,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ServiceInput'
+              $ref: '#/components/schemas/ServiceUpdate'
       responses:
         '200':
           description: Service updated
@@ -151,12 +351,13 @@ paths:
     put:
       tags: [Services]
       summary: Update a service
+      description: Updates only the fields provided in the request. Omitted fields remain unchanged.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ServiceInput'
+              $ref: '#/components/schemas/ServiceUpdate'
       responses:
         '200':
           description: Service updated
@@ -176,10 +377,52 @@ paths:
   /reservations:
     get:
       tags: [Reservations]
-      summary: List all reservations
+      summary: List reservations
+      parameters:
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/Page'
+        - name: service_id
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [pending, confirmed, cancelled, completed]
+        - name: client_name
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: client_email
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: date_from
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        - name: date_to
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
       responses:
         '200':
-          description: Reservations returned
+          description: Paginated list of reservations
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationListResponse'
+        '422':
+          description: Validation error
     post:
       tags: [Reservations]
       summary: Create a reservation
@@ -192,6 +435,10 @@ paths:
       responses:
         '201':
           description: Reservation created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
         '422':
           description: Validation error
 
@@ -204,6 +451,10 @@ paths:
       responses:
         '200':
           description: Reservation returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
         '404':
           description: Reservation not found
     patch:
@@ -214,7 +465,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ReservationInput'
+              $ref: '#/components/schemas/ReservationUpdate'
       responses:
         '200':
           description: Reservation updated
@@ -225,12 +476,13 @@ paths:
     put:
       tags: [Reservations]
       summary: Update a reservation
+      description: Updates only the fields provided in the request. Omitted fields remain unchanged.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ReservationInput'
+              $ref: '#/components/schemas/ReservationUpdate'
       responses:
         '200':
           description: Reservation updated
@@ -248,6 +500,14 @@ paths:
           description: Reservation not found
 
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Enter the JWT access token.
+
+
   parameters:
     SalonId:
       name: salon
@@ -270,8 +530,101 @@ components:
       schema:
         type: integer
       description: Reservation ID
+    PerPage:
+      name: per_page
+      in: query
+      required: false
+      description: Number of items per page (1ā€“100)
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 10
+
+    Page:
+      name: page
+      in: query
+      required: false
+      description: Page number
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
 
   schemas:
+    RegisterInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 255
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+          minLength: 8
+        password_confirmation:
+          type: string
+          format: password
+      required:
+        - name
+        - email
+        - password
+        - password_confirmation
+
+    LoginInput:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+      required:
+        - email
+        - password
+
+    RefreshTokenInput:
+      type: object
+      properties:
+        refresh_token:
+          type: string
+      required:
+        - refresh_token
+
+    AuthResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        user:
+          type: object
+          nullable: true
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+            email:
+              type: string
+              format: email
+            role:
+              type: string
+              enum: [admin, employee, client]
+        access_token:
+          type: string
+        token_type:
+          type: string
+          example: bearer
+        expires_in:
+          type: integer
+          description: Access token lifetime in seconds
+          example: 900
+        refresh_token:
+          type: string
     SalonInput:
       type: object
       properties:
@@ -338,3 +691,194 @@ components:
         - client_name
         - client_email
         - reservation_datetime
+
+    PaginationLinks:
+      type: object
+      properties:
+        self:
+          type: string
+          nullable: true
+        first:
+          type: string
+          nullable: true
+        last:
+          type: string
+          nullable: true
+        prev:
+          type: string
+          nullable: true
+        next:
+          type: string
+          nullable: true
+
+    PaginationMeta:
+      type: object
+      properties:
+        current_page:
+          type: integer
+        last_page:
+          type: integer
+        per_page:
+          type: integer
+        total:
+          type: integer
+
+    HypermediaLink:
+      type: object
+      properties:
+        href:
+          type: string
+          format: uri
+
+    Salon:
+      allOf:
+        - $ref: '#/components/schemas/SalonInput'
+        - type: object
+          properties:
+            id:
+              type: integer
+            _links:
+              type: object
+              properties:
+                self:
+                  $ref: '#/components/schemas/HypermediaLink'
+                services:
+                  $ref: '#/components/schemas/HypermediaLink'
+
+    Service:
+      allOf:
+        - $ref: '#/components/schemas/ServiceInput'
+        - type: object
+          properties:
+            id:
+              type: integer
+            salon:
+              $ref: '#/components/schemas/Salon'
+            _links:
+              type: object
+              properties:
+                self:
+                  $ref: '#/components/schemas/HypermediaLink'
+                salon:
+                  $ref: '#/components/schemas/HypermediaLink'
+
+    Reservation:
+      allOf:
+        - $ref: '#/components/schemas/ReservationInput'
+        - type: object
+          properties:
+            id:
+              type: integer
+            service:
+              $ref: '#/components/schemas/Service'
+            _links:
+              type: object
+              properties:
+                self:
+                  $ref: '#/components/schemas/HypermediaLink'
+                service:
+                  $ref: '#/components/schemas/HypermediaLink'
+                salon:
+                  $ref: '#/components/schemas/HypermediaLink'
+
+    SalonListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Salon'
+        links:
+          $ref: '#/components/schemas/PaginationLinks'
+        meta:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    ServiceListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Service'
+        links:
+          $ref: '#/components/schemas/PaginationLinks'
+        meta:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    ReservationListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Reservation'
+        links:
+          $ref: '#/components/schemas/PaginationLinks'
+        meta:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    SalonUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 255
+        address:
+          type: string
+          maxLength: 255
+        phone:
+          type: string
+          nullable: true
+          maxLength: 255
+        email:
+          type: string
+          format: email
+          nullable: true
+          maxLength: 255
+        description:
+          type: string
+          nullable: true
+
+    ServiceUpdate:
+      type: object
+      properties:
+        salon_id:
+          type: integer
+        name:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+          nullable: true
+        duration_minutes:
+          type: integer
+          minimum: 1
+        price:
+          type: number
+          minimum: 0
+
+    ReservationUpdate:
+      type: object
+      properties:
+        service_id:
+          type: integer
+        client_name:
+          type: string
+          maxLength: 255
+        client_email:
+          type: string
+          format: email
+          maxLength: 255
+        client_phone:
+          type: string
+          nullable: true
+          maxLength: 255
+        reservation_datetime:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [pending, confirmed, cancelled, completed]
+        notes:
+          type: string
+          nullable: true
