@@ -1,4 +1,3 @@
-
 export interface Salon {
   id: number
   name: string
@@ -32,4 +31,20 @@ export interface Reservation {
   notes: string | null
   created_at: string
   updated_at: string
+}
+
+export interface AuthUser {
+  id: number
+  name: string
+  email: string
+  role: 'client' | 'employee' | 'admin'
+}
+
+export interface AuthResponse {
+  message: string
+  user: AuthUser
+  access_token: string
+  token_type: 'bearer'
+  expires_in: number
+  refresh_token: string
 }
