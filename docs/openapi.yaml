@@ -1,8 +1,9 @@
-﻿openapi: 3.0.3
+openapi: 3.0.3
 info:
   title: Beauty Salon Booking API
   version: 1.0.0
   description: REST API for managing beauty salons, services, and reservations.
+
 servers:
   - url: http://127.0.0.1:8000/api
     description: Local Laravel development server
@@ -28,6 +29,11 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/RegisterInput'
+            example:
+              name: Jonas Jonaitis
+              email: jonas@example.com
+              password: password123
+              password_confirmation: password123
       responses:
         '201':
           description: Registration successful
@@ -37,6 +43,7 @@ paths:
                 $ref: '#/components/schemas/AuthResponse'
         '422':
           description: Validation error
+
   /login:
     post:
       tags: [Authentication]
@@ -48,6 +55,9 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/LoginInput'
+            example:
+              email: jonas@example.com
+              password: password123
       responses:
         '200':
           description: Login successful
@@ -59,6 +69,7 @@ paths:
           description: Invalid email or password
         '422':
           description: Validation error
+
   /refresh:
     post:
       tags: [Authentication]
@@ -71,6 +82,8 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/RefreshTokenInput'
+            example:
+              refresh_token: YOUR_REFRESH_TOKEN
       responses:
         '200':
           description: Tokens refreshed successfully
@@ -82,6 +95,7 @@ paths:
           description: Invalid, expired, or revoked refresh token
         '422':
           description: Validation error
+
   /logout:
     post:
       tags: [Authentication]
@@ -93,6 +107,8 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/RefreshTokenInput'
+            example:
+              refresh_token: YOUR_REFRESH_TOKEN
       responses:
         '200':
           description: Successfully logged out
@@ -100,10 +116,12 @@ paths:
           description: Unauthenticated or invalid access token
         '422':
           description: Validation error
+
   /salons:
     get:
       tags: [Salons]
       summary: List salons
+      security: []
       parameters:
         - $ref: '#/components/parameters/PerPage'
         - $ref: '#/components/parameters/Page'
@@ -131,6 +149,7 @@ paths:
                 $ref: '#/components/schemas/SalonListResponse'
         '422':
           description: Validation error
+
     post:
       tags: [Salons]
       summary: Create a salon
@@ -140,6 +159,12 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/SalonInput'
+            example:
+              name: Grožio salonas ÉLÉA
+              address: Laisvės al. 10, Kaunas
+              phone: "+37060000000"
+              email: info@elea.lt
+              description: Grožio paslaugų salonas.
       responses:
         '201':
           description: Salon created
@@ -153,9 +178,11 @@ paths:
   /salons/{salon}:
     parameters:
       - $ref: '#/components/parameters/SalonId'
+
     get:
       tags: [Salons]
       summary: Get a salon
+      security: []
       responses:
         '200':
           description: Salon
@@ -165,6 +192,7 @@ paths:
                 $ref: '#/components/schemas/Salon'
         '404':
           description: Salon not found
+
     patch:
       tags: [Salons]
       summary: Update a salon
@@ -174,6 +202,9 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/SalonUpdate'
+            example:
+              name: Atnaujintas grožio salonas
+              phone: "+37061111111"
       responses:
         '200':
           description: Salon updated
@@ -181,10 +212,11 @@ paths:
           description: Salon not found
         '422':
           description: Validation error
+
     put:
       tags: [Salons]
       summary: Update a salon
-      description: Updates only the fields provided in the request. Omitted fields remain unchanged.
+      description: Updates the salon using the provided fields.
       requestBody:
         required: true
         content:
@@ -198,6 +230,7 @@ paths:
           description: Salon not found
         '422':
           description: Validation error
+
     delete:
       tags: [Salons]
       summary: Delete a salon
@@ -210,9 +243,11 @@ paths:
   /salons/{salon}/services:
     parameters:
       - $ref: '#/components/parameters/SalonId'
+
     get:
       tags: [Services]
       summary: List services of a salon
+      security: []
       parameters:
         - $ref: '#/components/parameters/PerPage'
         - $ref: '#/components/parameters/Page'
@@ -234,6 +269,7 @@ paths:
       - $ref: '#/components/parameters/ServiceId'
       - $ref: '#/components/parameters/PerPage'
       - $ref: '#/components/parameters/Page'
+
     get:
       tags: [Reservations]
       summary: List reservations for a service belonging to a salon
@@ -252,6 +288,7 @@ paths:
     get:
       tags: [Services]
       summary: List services
+      security: []
       parameters:
         - $ref: '#/components/parameters/PerPage'
         - $ref: '#/components/parameters/Page'
@@ -298,6 +335,7 @@ paths:
                 $ref: '#/components/schemas/ServiceListResponse'
         '422':
           description: Validation error
+
     post:
       tags: [Services]
       summary: Create a service
@@ -307,6 +345,12 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ServiceInput'
+            example:
+              salon_id: 1
+              name: Moteriškas kirpimas
+              description: Plaukų kirpimo paslauga.
+              duration_minutes: 60
+              price: 35.00
       responses:
         '201':
           description: Service created
@@ -320,9 +364,11 @@ paths:
   /services/{service}:
     parameters:
       - $ref: '#/components/parameters/ServiceId'
+
     get:
       tags: [Services]
       summary: Get a service
+      security: []
       responses:
         '200':
           description: Service returned
@@ -332,6 +378,7 @@ paths:
                 $ref: '#/components/schemas/Service'
         '404':
           description: Service not found
+
     patch:
       tags: [Services]
       summary: Update a service
@@ -341,6 +388,9 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ServiceUpdate'
+            example:
+              price: 40.00
+              duration_minutes: 75
       responses:
         '200':
           description: Service updated
@@ -348,10 +398,11 @@ paths:
           description: Service not found
         '422':
           description: Validation error
+
     put:
       tags: [Services]
       summary: Update a service
-      description: Updates only the fields provided in the request. Omitted fields remain unchanged.
+      description: Updates the service using the provided fields.
       requestBody:
         required: true
         content:
@@ -365,6 +416,7 @@ paths:
           description: Service not found
         '422':
           description: Validation error
+
     delete:
       tags: [Services]
       summary: Delete a service
@@ -423,6 +475,7 @@ paths:
                 $ref: '#/components/schemas/ReservationListResponse'
         '422':
           description: Validation error
+
     post:
       tags: [Reservations]
       summary: Create a reservation
@@ -432,6 +485,13 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ReservationInput'
+            example:
+              service_id: 1
+              client_name: Jonas Jonaitis
+              client_email: jonas@example.com
+              client_phone: "+37060000000"
+              reservation_datetime: "2027-01-15T10:00:00"
+              notes: Pirmasis vizitas.
       responses:
         '201':
           description: Reservation created
@@ -445,6 +505,7 @@ paths:
   /reservations/{reservation}:
     parameters:
       - $ref: '#/components/parameters/ReservationId'
+
     get:
       tags: [Reservations]
       summary: Get a reservation
@@ -457,6 +518,7 @@ paths:
                 $ref: '#/components/schemas/Reservation'
         '404':
           description: Reservation not found
+
     patch:
       tags: [Reservations]
       summary: Update a reservation
@@ -466,6 +528,9 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ReservationUpdate'
+            example:
+              reservation_datetime: "2027-01-16T11:00:00"
+              notes: Pakeistas vizito laikas.
       responses:
         '200':
           description: Reservation updated
@@ -473,10 +538,11 @@ paths:
           description: Reservation not found
         '422':
           description: Validation error
+
     put:
       tags: [Reservations]
       summary: Update a reservation
-      description: Updates only the fields provided in the request. Omitted fields remain unchanged.
+      description: Updates the reservation using the provided fields.
       requestBody:
         required: true
         content:
@@ -490,6 +556,7 @@ paths:
           description: Reservation not found
         '422':
           description: Validation error
+
     delete:
       tags: [Reservations]
       summary: Delete a reservation
@@ -507,7 +574,6 @@ components:
       bearerFormat: JWT
       description: Enter the JWT access token.
 
-
   parameters:
     SalonId:
       name: salon
@@ -516,6 +582,7 @@ components:
       schema:
         type: integer
       description: Salon ID
+
     ServiceId:
       name: service
       in: path
@@ -523,6 +590,7 @@ components:
       schema:
         type: integer
       description: Service ID
+
     ReservationId:
       name: reservation
       in: path
@@ -530,11 +598,12 @@ components:
       schema:
         type: integer
       description: Reservation ID
+
     PerPage:
       name: per_page
       in: query
       required: false
-      description: Number of items per page (1ā€“100)
+      description: Number of items per page (1–100)
       schema:
         type: integer
         minimum: 1
@@ -625,6 +694,7 @@ components:
           example: 900
         refresh_token:
           type: string
+
     SalonInput:
       type: object
       properties:
